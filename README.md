@@ -43,8 +43,8 @@
 
 ### Requirements
 
-- DeepSeek Harness (dsh) **0.2.0-rc.2 or newer**
-- Its bundled Node **≥ 22.5** (the minimum for `node:sqlite`; dsh's Electron usually ships 24.x)
+- DeepSeek Harness (dsh) **0.3.0-rc.2 or a later 0.3.x release** (`engines.dsh: ^0.3.0-rc.2`)
+- A Node runtime with `node:sqlite` (the package declares `engines.node: >=22.5.0`; DSH 0.3.0-rc.2 itself requires Node `^24.22.3 || >=26.13.1`, so use its bundled runtime)
 - No third-party runtime dependencies, no `npm install` needed
 
 ### Option 1: Install from npm (recommended)
@@ -90,7 +90,7 @@ With `link:` your edits are live (refresh the page for client changes; restart f
      },
      "dependencies": {
        // ...
-       "@adamcjm/dsh-memo": "^0.2.11"                // ← add
+       "@adamcjm/dsh-memo": "^0.3.0"                 // ← add
      }
    }
    ```
@@ -111,6 +111,24 @@ dsh --profile <profile> --dump-config | grep -A3 "id: memo"
 ```
 
 Or just look at the UI: a **Memo** icon should appear at the bottom of the sidebar.
+
+---
+
+## Theme support
+
+The memo panel follows DSH's **light**, **dark**, and **follow-system** appearance and switches immediately without refreshing the page or remounting the panel.
+
+- Every surface uses DSH 0.3.0-rc.2 semantic tokens: base/layer/overlay/card backgrounds, primary/secondary labels, borders, brand/button pairs, state colors, toast colors, modal/image masks, focus rings, and elevation/shadow tokens.
+- The plugin does not read, cache, or persist the active palette. DSH resolves `system` through `prefers-color-scheme`, publishes the resolved token values, and the same CSS rules update in place.
+- The standalone previews ([docs/demo.html](docs/demo.html) and [docs/demo-en.html](docs/demo-en.html)) use a snapshot of the same token values and follow the system light/dark preference.
+- Automated jsdom checks inject the real light/dark token values from DSH 0.3.0-rc.2 and verify text contrast (≥ 4.5:1), control/indicator contrast (≥ 3:1), token coverage, absence of literal colors and opacity-dimmed text, and live theme switching without remounting.
+
+## DSH 0.3.0-rc.2 compatibility
+
+- `package.json` declares `engines.dsh: "^0.3.0-rc.2"`. SemVer accepts `0.3.0-rc.2`, later `0.3.0` prereleases, and `0.3.x` releases below `0.4.0`; it rejects `0.3.0-rc.1`, `0.3.1` prereleases, `0.4.0`, and `0.2.x`.
+- Host audit against the installed 0.3.0-rc.2 APIs: the plugin injects `webServer` and registers `/memo/api` and `/memo/attach` as `prefix` routes with explicit `auth: 'required'` (WebServer route admission has defaulted to authenticated access since 0.2.2-rc.2; memo data and attachments are private).
+- Client audit against the installed 0.3.0-rc.2 APIs: the module keeps the `window.__ModuleLoader__.load({ id, factory })` protocol, exports `inject = ['slots', 'locale']`, and registers `main` (keyed) plus `sidebar.panellist` (list) using the live slot contracts and `locale.register` / `locale.bind`.
+- Compatibility is verified against **0.3.0-rc.2**. Later 0.3.x versions are accepted by the SemVer range but have not each been runtime-tested.
 
 ---
 
@@ -301,11 +319,15 @@ If you synced to GitHub, the remote repository (e.g. `yourname/dsh-memo-data`) i
 ```sh
 git clone https://github.com/adamcjm/dsh-memo.git
 cd dsh-memo
+npm install
+npm test                               # all 15 test files sequentially; see the runner summary
 
 node test/smoke.mjs                    # host half, 64 checks: CRUD / tags / attachments / rebuild / snapshots / credentials
 node test/client-precheck.mjs          # client half, 25 checks: module protocol / slot registration / component rendering
 node test/ui-feedback-check.mjs        # UI details, 80 checks (incl. pinning and drag wiring)
 node test/edit-interaction-check.mjs   # theme foreground + clickable edit area, 15 checks (real mount via jsdom + React)
+node test/compat-check.mjs             # DSH 0.3.0-rc.2 manifest / SemVer / route auth, 20 checks
+node test/theme-check.mjs              # light/dark real tokens, contrast, live switching and demo CSS sync, 65 checks
 node test/tag-rules-check.mjs          # tag rules & edit round-trip, 52 checks (position / fidelity / host-client parity)
 node test/edit-check.mjs               # editing & image refcounting, 29 checks
 node test/reorder-check.mjs            # ordering, 20 checks (done does not jump / drag persists / old-db migration)
@@ -317,7 +339,7 @@ node test/config-check.mjs             # sync config, 18 checks
 node test/hot-swap-check.mjs           # hot swap, 9 checks
 ```
 
-None of these need dsh running. The client tests need to resolve `react` / `react-dom` (they look in the project first, then borrow from a dsh profile); the real-mount tests also need `jsdom` (installed as a devDependency by `npm i`, skipped when absent).
+None of these need dsh running. `npm install` installs test-only dev dependencies (`jsdom`, React 19, React DOM, `semver`); runtime stays dependency-free. The theme fixture in `test/fixtures/` is a snapshot of the real `@deepseek-ai/dsh-client-ui-theme@0.3.0-rc.2` light/dark values, so the test does not depend on a live desktop or GUI. `drag-check.mjs` uses local Chrome when available and self-skips when Chrome is missing.
 
 ### Layout
 
@@ -327,12 +349,12 @@ cordis.patch.yml    host plugin row: id: memo
 lib/index.js        host half: SQLite / attachments / Markdown source of truth / git sync / HTTP API
 lib/client.js       client half: window.__ModuleLoader__.load({id, factory}) + React UI
                     (SortableJS 1.15.7 — MIT — is inlined here for drag-and-drop reordering)
-test/               independently runnable test files (host / client / UI / tag rules)
+test/               independently runnable test files, fixtures, and the sequential npm-test runner
 ```
 
 ### Extension points
 
-- **Client → host**: `fetch('/memo/api/<method>')`; the host serves it via `ctx.webServer.register({ kind: 'prefix' })`
+- **Client → host**: `fetch('/memo/api/<method>')`; the host serves `/memo/api` and `/memo/attach` via `ctx.webServer.register({ kind: 'prefix', auth: 'required' })`
 - **Sidebar icon**: `ctx.slots.register({ name: 'sidebar.panellist', id, order, label }, Icon)` — the icon component receives `{ size, active }`
 - **Main panel**: `ctx.slots.register({ name: 'main', key: id }, Panel)` — **both ids must match**; the shell calls `ctx.layout.selectPanel(id)` when the icon is clicked
 
