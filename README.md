@@ -43,8 +43,8 @@
 
 ### Requirements
 
-- DeepSeek Harness (dsh) **0.3.0-rc.2 or a later 0.3.x release** (`engines.dsh: ^0.3.0-rc.2`)
-- A Node runtime with `node:sqlite` (the package declares `engines.node: >=22.5.0`; DSH 0.3.0-rc.2 itself requires Node `^24.22.3 || >=26.13.1`, so use its bundled runtime)
+- DeepSeek Harness (dsh) **0.4.0-alpha.1 or a later compatible 0.4.x release** (`engines.dsh: ^0.4.0-alpha.1`)
+- A Node runtime with `node:sqlite` (the package declares `engines.node: >=22.5.0`; DSH 0.4.0-alpha.1 itself requires Node `^24.22.3 || >=26.13.1`, so use its bundled runtime)
 - No third-party runtime dependencies, no `npm install` needed
 
 ### Option 1: Install from npm (recommended)
@@ -90,7 +90,7 @@ With `link:` your edits are live (refresh the page for client changes; restart f
      },
      "dependencies": {
        // ...
-       "@adamcjm/dsh-memo": "^0.3.0"                 // ← add
+       "@adamcjm/dsh-memo": "^0.3.1"                 // ← add
      }
    }
    ```
@@ -118,17 +118,18 @@ Or just look at the UI: a **Memo** icon should appear at the bottom of the sideb
 
 The memo panel follows DSH's **light**, **dark**, and **follow-system** appearance and switches immediately without refreshing the page or remounting the panel.
 
-- Every surface uses DSH 0.3.0-rc.2 semantic tokens: base/layer/overlay/card backgrounds, primary/secondary labels, borders, brand/button pairs, state colors, toast colors, modal/image masks, focus rings, and elevation/shadow tokens.
+- Every surface uses DSH semantic tokens: base/layer/overlay/card backgrounds, primary/secondary labels, borders, brand/button pairs, state colors, toast colors, modal/image masks, focus rings, and elevation/shadow tokens. All 31 token names used here are still defined by DSH 0.4.0-alpha.1.
 - The plugin does not read, cache, or persist the active palette. DSH resolves `system` through `prefers-color-scheme`, publishes the resolved token values, and the same CSS rules update in place.
 - The standalone previews ([docs/demo.html](docs/demo.html) and [docs/demo-en.html](docs/demo-en.html)) use a snapshot of the same token values and follow the system light/dark preference.
 - Automated jsdom checks inject the real light/dark token values from DSH 0.3.0-rc.2 and verify text contrast (≥ 4.5:1), control/indicator contrast (≥ 3:1), token coverage, absence of literal colors and opacity-dimmed text, and live theme switching without remounting.
 
-## DSH 0.3.0-rc.2 compatibility
+## DSH 0.4.0-alpha.1 compatibility
 
-- `package.json` declares `engines.dsh: "^0.3.0-rc.2"`. SemVer accepts `0.3.0-rc.2`, later `0.3.0` prereleases, and `0.3.x` releases below `0.4.0`; it rejects `0.3.0-rc.1`, `0.3.1` prereleases, `0.4.0`, and `0.2.x`.
-- Host audit against the installed 0.3.0-rc.2 APIs: the plugin injects `webServer` and registers `/memo/api` and `/memo/attach` as `prefix` routes with explicit `auth: 'required'` (WebServer route admission has defaulted to authenticated access since 0.2.2-rc.2; memo data and attachments are private).
-- Client audit against the installed 0.3.0-rc.2 APIs: the module keeps the `window.__ModuleLoader__.load({ id, factory })` protocol, exports `inject = ['slots', 'locale']`, and registers `main` (keyed) plus `sidebar.panellist` (list) using the live slot contracts and `locale.register` / `locale.bind`.
-- Compatibility is verified against **0.3.0-rc.2**. Later 0.3.x versions are accepted by the SemVer range but have not each been runtime-tested.
+- `package.json` declares `engines.dsh: "^0.4.0-alpha.1"`. SemVer accepts `0.4.0-alpha.1`, later `0.4.0` prereleases (`0.4.0-alpha.2`, `0.4.0-rc.1`), and `0.4.x` releases (`0.4.0`, `0.4.9`); it rejects `0.4.0-alpha.0`, `0.4.1` prereleases, all `0.3.x`, and `0.5.x`.
+- Host audit against the installed 0.4.0-alpha.1 APIs: the plugin injects `webServer` and registers `/memo/api` and `/memo/attach` as `prefix` routes with explicit `auth: 'required'` (WebServer route admission still defaults to authenticated access; memo data and attachments are private).
+- Client audit against the installed 0.4.0-alpha.1 APIs: the module keeps the `window.__ModuleLoader__.load({ id, factory })` protocol, exports `inject = ['slots', 'locale']`, and registers `main` (keyed) plus `sidebar.panellist` (list) using the live slot contracts and `locale.register` / `locale.bind`.
+- Theme audit against 0.4.0-alpha.1: all 31 `--dsw-*` tokens used by the panel remain defined by `@deepseek-ai/dsh-client-ui-theme`, and `body[data-ds-dark-theme]` remains the dark-theme switch.
+- Compatibility is verified against **0.4.0-alpha.1**. Later 0.4.x versions are accepted by the SemVer range but have not each been runtime-tested.
 
 ---
 
@@ -326,7 +327,7 @@ node test/smoke.mjs                    # host half, 64 checks: CRUD / tags / att
 node test/client-precheck.mjs          # client half, 25 checks: module protocol / slot registration / component rendering
 node test/ui-feedback-check.mjs        # UI details, 80 checks (incl. pinning and drag wiring)
 node test/edit-interaction-check.mjs   # theme foreground + clickable edit area, 15 checks (real mount via jsdom + React)
-node test/compat-check.mjs             # DSH 0.3.0-rc.2 manifest / SemVer / route auth, 20 checks
+node test/compat-check.mjs             # DSH 0.4.0-alpha.1 manifest / SemVer / route auth, 20 checks
 node test/theme-check.mjs              # light/dark real tokens, contrast, live switching and demo CSS sync, 65 checks
 node test/tag-rules-check.mjs          # tag rules & edit round-trip, 52 checks (position / fidelity / host-client parity)
 node test/edit-check.mjs               # editing & image refcounting, 29 checks

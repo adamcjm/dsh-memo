@@ -43,8 +43,8 @@
 
 ### 前置要求
 
-- DeepSeek Harness（dsh）**0.3.0-rc.2 或更高的 0.3.x 版本**（`engines.dsh: ^0.3.0-rc.2`）
-- 带 `node:sqlite` 的 Node 运行时（本包声明 `engines.node: >=22.5.0`；DSH 0.3.0-rc.2 自身要求 Node `^24.22.3 || >=26.13.1`，实际使用其内置运行时即可）
+- DeepSeek Harness（dsh）**0.4.0-alpha.1 或更高且落在 SemVer 范围内的 0.4.x 版本**（`engines.dsh: ^0.4.0-alpha.1`）
+- 带 `node:sqlite` 的 Node 运行时（本包声明 `engines.node: >=22.5.0`；DSH 0.4.0-alpha.1 自身要求 Node `^24.22.3 || >=26.13.1`，实际使用其内置运行时即可）
 - 无第三方运行时依赖，不需要 `npm install`
 
 ### 方式一：从 npm 安装（推荐）
@@ -90,7 +90,7 @@ dsh plugin --profile <你的 profile> add link:/path/to/dsh-memo
      },
      "dependencies": {
        // ...
-       "@adamcjm/dsh-memo": "^0.3.0"                 // ← 追加
+       "@adamcjm/dsh-memo": "^0.3.1"                 // ← 追加
      }
    }
    ```
@@ -118,17 +118,18 @@ dsh --profile <profile> --dump-config | grep -A3 "id: memo"
 
 备忘录面板跟随 DSH 的**浅色**、**深色**与**跟随系统**外观，切换时即时生效，无需刷新页面，也不会重挂载面板。
 
-- 所有界面都使用 DSH 0.3.0-rc.2 的语义 token：base/layer/overlay/card 底色、主/次文字、边框、品牌与按钮配对、状态色、toast 配色、modal/图片蒙层、焦点环以及 elevation/shadow。
+- 所有界面都使用 DSH 的语义 token：base/layer/overlay/card 底色、主/次文字、边框、品牌与按钮配对、状态色、toast 配色、modal/图片蒙层、焦点环以及 elevation/shadow；这里用到的 31 个 token 名称在 DSH 0.4.0-alpha.1 中仍有定义。
 - 插件不读取、不缓存、不持久化当前配色。`system` 由 DSH 通过 `prefers-color-scheme` 解析并发布实际 token 值，同一组 CSS 规则原地更新。
 - 两个静态预览页（[docs/demo.html](docs/demo.html)、[docs/demo-en.html](docs/demo-en.html)）同步为同一套 token 值快照，并跟随系统深浅色偏好。
 - 自动化 jsdom 测试会注入 DSH 0.3.0-rc.2 的真实浅/深 token 值，检查文字对比度（≥ 4.5:1）、控件/指示对比度（≥ 3:1）、token 完整性、无字面颜色、无 opacity 压暗文字，以及不重挂载的运行时换肤。
 
-## DSH 0.3.0-rc.2 兼容性
+## DSH 0.4.0-alpha.1 兼容性
 
-- `package.json` 声明 `engines.dsh: "^0.3.0-rc.2"`。SemVer 接受 `0.3.0-rc.2`、后续 `0.3.0` 预发布版以及低于 `0.4.0` 的 `0.3.x` 正式版；拒绝 `0.3.0-rc.1`、`0.3.1` 预发布版、`0.4.0` 与 `0.2.x`。
-- 宿主侧已按已安装的 0.3.0-rc.2 API 核对：注入 `webServer`，以 `prefix` 注册 `/memo/api` 与 `/memo/attach`，并显式声明 `auth: 'required'`（WebServer 自 0.2.2-rc.2 起默认要求认证；备忘录数据和附件属于私有数据）。
-- 客户端已按已安装的 0.3.0-rc.2 API 核对：保留 `window.__ModuleLoader__.load({ id, factory })` 协议，导出 `inject = ['slots', 'locale']`，并按实时 slot 契约注册 `main`（keyed）与 `sidebar.panellist`（list），使用 `locale.register` / `locale.bind`。
-- 兼容性在 **0.3.0-rc.2** 上实际核查；后续 0.3.x 版本由 SemVer 范围接受，但未逐一做运行时验证。
+- `package.json` 声明 `engines.dsh: "^0.4.0-alpha.1"`。SemVer 接受 `0.4.0-alpha.1`、后续 `0.4.0` 预发布版（`0.4.0-alpha.2`、`0.4.0-rc.1`）以及 `0.4.x` 正式版（`0.4.0`、`0.4.9`）；拒绝 `0.4.0-alpha.0`、`0.4.1` 预发布版、全部 `0.3.x` 与 `0.5.x`。
+- 宿主侧已按已安装的 0.4.0-alpha.1 API 核对：注入 `webServer`，以 `prefix` 注册 `/memo/api` 与 `/memo/attach`，并显式声明 `auth: 'required'`（WebServer 仍默认要求认证；备忘录数据和附件属于私有数据）。
+- 客户端已按已安装的 0.4.0-alpha.1 API 核对：保留 `window.__ModuleLoader__.load({ id, factory })` 协议，导出 `inject = ['slots', 'locale']`，并按实时 slot 契约注册 `main`（keyed）与 `sidebar.panellist`（list），使用 `locale.register` / `locale.bind`。
+- 主题已按 0.4.0-alpha.1 核对：面板用到的 31 个 `--dsw-*` token 在 `@deepseek-ai/dsh-client-ui-theme` 中仍有定义，`body[data-ds-dark-theme]` 仍是深色主题切换属性。
+- 兼容性在 **0.4.0-alpha.1** 上实际核查；后续 0.4.x 版本由 SemVer 范围接受，但未逐一做运行时验证。
 
 ---
 
@@ -326,7 +327,7 @@ node test/smoke.mjs                    # 宿主半侧 64 项：CRUD / 标签 / �
 node test/client-precheck.mjs          # 客户端 25 项：模块协议 / slot 注册 / 组件渲染
 node test/ui-feedback-check.mjs        # 界面细节 80 项（含置顶、拖拽接线）
 node test/edit-interaction-check.mjs   # 主题前景色 + 编辑态可点 15 项（jsdom + React 真实挂载）
-node test/compat-check.mjs             # DSH 0.3.0-rc.2 清单 / SemVer / 路由认证 20 项
+node test/compat-check.mjs             # DSH 0.4.0-alpha.1 清单 / SemVer / 路由认证 20 项
 node test/theme-check.mjs              # 浅/深真实 token、对比度、运行时换肤与演示页 CSS 同步 65 项
 node test/tag-rules-check.mjs          # 标签规则与编辑往返 52 项（位置 / 保真 / host-client 一致）
 node test/edit-check.mjs               # 编辑与图片引用计数 29 项

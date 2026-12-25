@@ -1,6 +1,6 @@
 {
   "name": "@adamcjm/dsh-memo",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Memo plugin for DeepSeek Harness: sidebar quick capture, local SQLite storage, private GitHub repo sync, and image/screenshot support.",
   "author": "adamcjm",
   "license": "MIT",
@@ -33,7 +33,7 @@
   ],
   "engines": {
     "node": ">=22.5.0",
-    "dsh": "^0.3.0-rc.2"
+    "dsh": "^0.4.0-alpha.1"
   },
   "repository": {
     "type": "git",
